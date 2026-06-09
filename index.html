@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Suelo Pélvico</title>
+<style>
+:root{--sage:#7A9E87;--sage-light:#C4D9CC;--sage-pale:#EDF3EF;--blush-deep:#C47E78;--ink:#2B2D2F;--ink-muted:#6B7073;--white:#FAFCFB;--section-bg:#F3F7F4;--radius:16px;--radius-sm:10px;--shadow:0 4px 20px rgba(43,45,47,.08)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--white);color:var(--ink);font-size:15px;line-height:1.6;padding-bottom:80px}
+#view-historial{display:none}
+header{background:linear-gradient(145deg,#7A9E87 0%,#4E7D60 100%);color:white;padding:28px 20px 24px;text-align:center;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.header-icon{font-size:34px;display:block;margin-bottom:8px}
+header h1{font-size:20px;font-weight:700;margin-bottom:4px}
+header p{font-size:12px;opacity:.85}
+.nav-tabs{display:flex;background:white;box-shadow:0 2px 10px rgba(0,0,0,.06);position:sticky;top:0;z-index:100}
+.nav-tab{flex:1;padding:13px;text-align:center;font-size:13px;font-weight:600;color:#6B7073;border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+.nav-tab.active{color:#7A9E87;border-bottom-color:#7A9E87}
+#progress-wrap{background:white;padding:12px 20px;border-bottom:1px solid #eef2ef}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:#6B7073;margin-bottom:6px}
+.progress-bar-bg{background:#EDF3EF;border-radius:99px;height:7px;overflow:hidden}
+.progress-bar-fill{background:linear-gradient(90deg,#7A9E87,#4E7D60);height:100%;border-radius:99px;width:0%;transition:width .4s ease}
+.section{margin:16px 14px 0;background:white;border-radius:16px;box-shadow:0 4px 20px rgba(43,45,47,.08);overflow:hidden}
+.section-header{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#F3F7F4;border-bottom:1px solid #C4D9CC}
+.section-icon{width:36px;height:36px;background:linear-gradient(135deg,#7A9E87,#4E7D60);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.section-title{font-size:15px;font-weight:700;color:#2B2D2F;line-height:1.25}
+.section-subtitle{font-size:11px;color:#6B7073;margin-top:2px}
+.section-body{padding:4px 0 8px}
+.q-item{padding:13px 18px;border-bottom:1px solid #f0f4f1}
+.q-item:last-child{border-bottom:none}
+.q-item.answered{background:#f7faf8}
+.q-label{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.q-num{background:#7A9E87;color:white;width:21px;height:21px;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.q-num.pqol{background:#C47E78}
+.q-text{font-size:14px;line-height:1.5;color:#2B2D2F}
+.radio-group{display:flex;flex-direction:column;gap:6px}
+.radio-option{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid #e0e9e3;border-radius:10px;cursor:pointer;transition:all .2s;background:white}
+.radio-option.selected{border-color:#7A9E87;background:#EDF3EF}
+.radio-option input[type="radio"]{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:2px solid #c5d5ca;border-radius:50%;flex-shrink:0;transition:all .2s}
+.radio-option.selected input[type="radio"]{border-color:#7A9E87;background:#7A9E87;box-shadow:inset 0 0 0 3px white}
+.radio-label{font-size:13px;color:#2B2D2F;line-height:1.35}
+.radio-score{margin-left:auto;font-size:11px;color:#6B7073;font-weight:600;background:#eef2ef;padding:2px 7px;border-radius:99px;flex-shrink:0}
+.radio-option.selected .radio-score{background:#C4D9CC;color:#3a6b4a}
+.yesno-group{display:flex;gap:10px}
+.yn-btn{flex:1;padding:10px;border:1.5px solid #dde8e1;border-radius:10px;font-size:14px;font-weight:600;background:white;color:#6B7073;cursor:pointer;transition:all .2s;text-align:center}
+.yn-btn.yes-sel{background:#e8f5ee;border-color:#7A9E87;color:#3a6b4a}
+.yn-btn.no-sel{background:#fdecea;border-color:#C47E78;color:#C47E78}
+.form-input{width:100%;padding:11px 13px;border:1.5px solid #dde8e1;border-radius:10px;font-size:14px;color:#2B2D2F;background:white;outline:none;transition:border-color .2s;-webkit-appearance:none;font-family:inherit}
+.form-input:focus{border-color:#7A9E87;box-shadow:0 0 0 3px rgba(122,158,135,.15)}
+.q-badge{margin:16px 14px 0;padding:13px 16px;border-radius:16px;display:flex;gap:12px;align-items:flex-start}
+.q-badge.pfdi{background:linear-gradient(135deg,#e8f5ee,#c4d9cc);border-left:4px solid #7A9E87}
+.q-badge.pqol{background:linear-gradient(135deg,#fdecea,#f5d5d2);border-left:4px solid #C47E78}
+.q-badge-icon{font-size:22px;flex-shrink:0;margin-top:2px}
+.q-badge-title{font-size:14px;font-weight:700;color:#2B2D2F}
+.q-badge-desc{font-size:12px;color:#6B7073;margin-top:3px;line-height:1.5}
+.instr-box{margin:8px 18px 4px;background:#f0f7f3;border-radius:9px;padding:10px 13px;font-size:12px;color:#4a6b55;line-height:1.55;border-left:3px solid #7A9E87}
+.btn-wrap{padding:18px 14px 0}
+.btn-submit{width:100%;background:linear-gradient(135deg,#7A9E87,#4E7D60);color:white;border:none;border-radius:16px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(78,125,96,.4);transition:all .2s}
+.btn-submit:active{transform:scale(.98)}
+.scores-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px}
+.score-card{background:#EDF3EF;border-radius:10px;padding:12px;text-align:center}
+.score-card.total{grid-column:1/-1;background:linear-gradient(135deg,#7A9E87,#4E7D60);color:white}
+.score-val{font-size:28px;font-weight:700;color:#7A9E87;line-height:1}
+.score-card.total .score-val{color:white;font-size:34px}
+.score-lbl{font-size:11px;color:#6B7073;margin-top:3px}
+.score-card.total .score-lbl{color:rgba(255,255,255,.8)}
+.score-interp{font-size:11px;color:white;margin-top:8px;padding:5px 9px;background:rgba(0,0,0,.15);border-radius:8px;line-height:1.4}
+#result-card{display:none;margin:16px 14px 0;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(43,45,47,.08)}
+.result-header{background:linear-gradient(135deg,#7A9E87,#4E7D60);color:white;padding:18px;text-align:center}
+.result-header h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.btn-whatsapp{width:100%;background:linear-gradient(135deg,#25D366,#128C7E);color:white;border:none;border-radius:16px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(37,211,102,.35);transition:all .2s;display:none;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.btn-whatsapp.visible{display:flex}
+.btn-nuevo{width:100%;background:white;color:#7A9E87;border:2px solid #7A9E87;border-radius:16px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:10px;display:none}
+.hist-header{padding:16px 14px 8px;display:flex;justify-content:space-between;align-items:center}
+.hist-header h2{font-size:17px;font-weight:700;color:#2B2D2F}
+.hist-count{background:#7A9E87;color:white;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.hist-empty{text-align:center;padding:48px 20px;color:#6B7073;font-size:14px}
+.hist-empty span{font-size:36px;display:block;margin-bottom:12px}
+.hist-card{margin:0 14px 12px;background:white;border-radius:16px;box-shadow:0 4px 20px rgba(43,45,47,.08);overflow:hidden}
+.hist-card-header{background:#F3F7F4;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #C4D9CC}
+.hist-card-name{font-weight:700;font-size:14px;color:#2B2D2F}
+.hist-card-date{font-size:11px;color:#6B7073;margin-top:2px}
+.hist-estadio{font-size:11px;background:#EDF3EF;color:#7A9E87;padding:3px 9px;border-radius:99px;font-weight:600}
+.hist-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px}
+.hist-score{text-align:center;background:#EDF3EF;border-radius:9px;padding:9px 6px}
+.hist-score-val{font-size:20px;font-weight:700;color:#7A9E87}
+.hist-score-lbl{font-size:10px;color:#6B7073;margin-top:1px}
+.hist-sintomas{padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.sint-tag{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:600}
+.sint-si{background:#fdecea;color:#C47E78}
+.sint-no{background:#EDF3EF;color:#7A9E87}
+.hist-notas{margin:0 16px 12px;background:#f8faf8;border-radius:9px;padding:10px;font-size:12px;color:#6B7073;border-left:3px solid #C4D9CC}
+.btn-del{background:none;border:none;color:#ccc;font-size:18px;cursor:pointer;padding:4px 8px;border-radius:6px}
+.hist-pqol{padding:0 16px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pqol-item{background:#fdecea;border-radius:9px;padding:8px;text-align:center}
+.pqol-val{font-size:16px;font-weight:700;color:#C47E78}
+.pqol-lbl{font-size:10px;color:#6B7073;margin-top:1px}
+footer{text-align:center;padding:24px 20px 8px;font-size:11px;color:#6B7073;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <span class="header-icon">🌿</span>
+  <h1>Evaluación de Suelo Pélvico</h1>
+  <p>PFDI-20 · P-QoL · Entrevista clínica</p>
+</header>
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showView('form')">📋 Cuestionario</button>
+  <button class="nav-tab" id="tab-hist" onclick="showView('historial')">📁 Historial (0)</button>
+</div>
+<div id="view-form">
+<div id="progress-wrap">
+  <div class="progress-label"><span>Progreso</span><span id="progress-text">0%</span></div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+</div>
+<form id="main-form">
+<div class="section">
+  <div class="section-header"><div class="section-icon">👤</div><div><div class="section-title">Datos generales</div><div class="section-subtitle">Información básica de la paciente</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">·</span><div class="q-text">Nombre y apellidos</div></div><input class="form-input trackable" type="text" name="nombre" placeholder="Nombre completo"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">·</span><div class="q-text">Fecha</div></div><input class="form-input trackable" type="date" name="fecha"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">·</span><div class="q-text">Edad</div></div><input class="form-input trackable" type="number" name="edad" placeholder="Años" min="18" max="120"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">·</span><div class="q-text">Estadio POP-Q</div></div><select class="form-input trackable" name="estadio_pop"><option value="">Seleccionar…</option><option>No explorada aún</option><option>Estadio I</option><option>Estadio II</option><option>Estadio III</option><option>Estadio IV</option></select></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">🔻</div><div><div class="section-title">A · Síntomas de prolapso</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">1</span><div class="q-text">¿Siente pesadez, presión o bulto vaginal o perineal?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'a1','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'a1','No')">✖ No</button></div><input type="hidden" id="a1" name="a1"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">2</span><div class="q-text">¿Puede ver o palpar algo que sobresale por la vagina?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'a2','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'a2','No')">✖ No</button></div><input type="hidden" id="a2" name="a2"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">3</span><div class="q-text">¿Los síntomas empeoran de pie, con esfuerzo o al final del día?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'a3','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'a3','No')">✖ No</button></div><input type="hidden" id="a3" name="a3"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">4</span><div class="q-text">¿Mejoran al tumbarse o al descansar?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'a4','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'a4','No')">✖ No</button></div><input type="hidden" id="a4" name="a4"></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">💧</div><div><div class="section-title">B · Disfunción urinaria</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">5</span><div class="q-text">¿Pérdidas de orina con esfuerzo (tos, estornudo, saltar)?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'b1','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'b1','No')">✖ No</button></div><input type="hidden" id="b1" name="b1"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">6</span><div class="q-text">¿Urgencia miccional o no llega al baño a tiempo?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'b2','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'b2','No')">✖ No</button></div><input type="hidden" id="b2" name="b2"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">7</span><div class="q-text">¿Necesita reducir manualmente el prolapso para orinar?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'b3','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'b3','No')">✖ No</button></div><input type="hidden" id="b3" name="b3"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">8</span><div class="q-text">¿Sensación de vaciado vesical incompleto?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'b4','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'b4','No')">✖ No</button></div><input type="hidden" id="b4" name="b4"></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">🔄</div><div><div class="section-title">C · Disfunción defecatoria</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">9</span><div class="q-text">¿Dificultad para defecar o sensación de obstrucción?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'c1','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'c1','No')">✖ No</button></div><input type="hidden" id="c1" name="c1"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">10</span><div class="q-text">¿Necesita presión manual (periné o vagina) para defecar?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'c2','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'c2','No')">✖ No</button></div><input type="hidden" id="c2" name="c2"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">11</span><div class="q-text">¿Pérdidas involuntarias de gas o heces?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'c3','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'c3','No')">✖ No</button></div><input type="hidden" id="c3" name="c3"></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">🌸</div><div><div class="section-title">D · Función sexual</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">12</span><div class="q-text">¿Tiene actividad sexual actualmente?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'d1','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'d1','No')">✖ No</button></div><input type="hidden" id="d1" name="d1"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">13</span><div class="q-text">¿Cambios en función o satisfacción sexual desde el prolapso?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'d2','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'d2','No')">✖ No</button></div><input type="hidden" id="d2" name="d2"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">14</span><div class="q-text">¿Dolor durante o después de las relaciones sexuales?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'d3','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'d3','No')">✖ No</button></div><input type="hidden" id="d3" name="d3"></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">🏃‍♀️</div><div><div class="section-title">E · Actividad física y vida diaria</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">15</span><div class="q-text">¿Ha modificado sus actividades físicas por miedo o por síntomas?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'e1','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'e1','No')">✖ No</button></div><input type="hidden" id="e1" name="e1"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">16</span><div class="q-text">¿Evita actividades sociales por los síntomas?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'e2','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'e2','No')">✖ No</button></div><input type="hidden" id="e2" name="e2"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">17</span><div class="q-text">¿Usa absorbentes de forma habitual?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'e3','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'e3','No')">✖ No</button></div><input type="hidden" id="e3" name="e3"></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">📋</div><div><div class="section-title">F · Factores contextuales</div><div class="section-subtitle">Historia obstétrica y hábitos posturales</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">18</span><div class="q-text">IMC aproximado</div></div><select class="form-input trackable" name="imc"><option value="">Seleccionar…</option><option>Normopeso (18.5–24.9)</option><option>Sobrepeso (25–29.9)</option><option>Obesidad I (30–34.9)</option><option>Obesidad II+ (≥35)</option></select></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">19</span><div class="q-text">¿Tos crónica (asma, EPOC, tabaquismo)?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'f2','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'f2','No')">✖ No</button></div><input type="hidden" id="f2" name="f2"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">20</span><div class="q-text">¿Esfuerzo físico habitual (cargas, bipedestación prolongada)?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'f3','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'f3','No')">✖ No</button></div><input type="hidden" id="f3" name="f3"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">21</span><div class="q-text">Partos vaginales (número y tipo)</div></div><input class="form-input trackable" type="text" name="partos" placeholder="Ej: 2 vaginales, 1 con fórceps"></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">22</span><div class="q-text">¿Estreñimiento crónico con esfuerzo defecatorio?</div></div><div class="yesno-group"><button type="button" class="yn-btn" onclick="setYN(this,'f5','Sí')">✔ Sí</button><button type="button" class="yn-btn" onclick="setYN(this,'f5','No')">✖ No</button></div><input type="hidden" id="f5" name="f5"></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">🎯</div><div><div class="section-title">G · Objetivos terapéuticos</div></div></div>
+  <div class="section-body">
+    <div class="q-item"><div class="q-label"><span class="q-num">23</span><div class="q-text">Principal objetivo del tratamiento</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'g1')"><input type="radio" name="g1" value="reducir_sintomas"><span class="radio-label">Reducir síntomas y mejorar calidad de vida</span></label><label class="radio-option" onclick="selectRadio(this,'g1')"><input type="radio" name="g1" value="mejorar_actividad"><span class="radio-label">Mejorar actividad física y deporte</span></label><label class="radio-option" onclick="selectRadio(this,'g1')"><input type="radio" name="g1" value="evitar_cirugia"><span class="radio-label">Evitar o retrasar la cirugía</span></label><label class="radio-option" onclick="selectRadio(this,'g1')"><input type="radio" name="g1" value="preparar_cirugia"><span class="radio-label">Preparación preoperatoria</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">24</span><div class="q-text">Tratamiento previo recibido</div></div><input class="form-input trackable" type="text" name="trat_previo" placeholder="Ej: pesario, fisioterapia, cirugía…"></div>
+  </div>
+</div>
+<div class="q-badge pfdi"><div class="q-badge-icon">📊</div><div><div class="q-badge-title">PFDI-20 — Pelvic Floor Distress Inventory</div><div class="q-badge-desc">20 preguntas sobre molestias del suelo pélvico en los últimos 3 meses. Puntuación 0–100 por subescala.</div></div></div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">📐</div><div><div class="section-title">PFDI-20 · POPDI-6</div><div class="section-subtitle">Síntomas de prolapso</div></div></div>
+  <div class="section-body">
+    <div class="instr-box">¿Ha experimentado este síntoma en los <strong>últimos 3 meses</strong>? Si es así, ¿cuánto le molesta?</div>
+    <div class="q-item"><div class="q-label"><span class="q-num">P1</span><div class="q-text">¿Siente pesadez o presión en la zona pélvica?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'p1')"><input type="radio" name="p1" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'p1')"><input type="radio" name="p1" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'p1')"><input type="radio" name="p1" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'p1')"><input type="radio" name="p1" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'p1')"><input type="radio" name="p1" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">P2</span><div class="q-text">¿Nota un bulto o algo que sobresale por la vagina?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'p2')"><input type="radio" name="p2" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'p2')"><input type="radio" name="p2" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'p2')"><input type="radio" name="p2" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'p2')"><input type="radio" name="p2" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'p2')"><input type="radio" name="p2" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">P3</span><div class="q-text">¿Necesita empujar el bulto con los dedos para defecar?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'p3')"><input type="radio" name="p3" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'p3')"><input type="radio" name="p3" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'p3')"><input type="radio" name="p3" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'p3')"><input type="radio" name="p3" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'p3')"><input type="radio" name="p3" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">P4</span><div class="q-text">¿Sensación de vaciado incompleto de vejiga?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'p4')"><input type="radio" name="p4" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'p4')"><input type="radio" name="p4" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'p4')"><input type="radio" name="p4" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'p4')"><input type="radio" name="p4" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'p4')"><input type="radio" name="p4" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">P5</span><div class="q-text">¿Dificultad para vaciar el intestino?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'p5')"><input type="radio" name="p5" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'p5')"><input type="radio" name="p5" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'p5')"><input type="radio" name="p5" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'p5')"><input type="radio" name="p5" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'p5')"><input type="radio" name="p5" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">P6</span><div class="q-text">¿Dolor o molestia en la zona pélvica?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'p6')"><input type="radio" name="p6" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'p6')"><input type="radio" name="p6" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'p6')"><input type="radio" name="p6" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'p6')"><input type="radio" name="p6" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'p6')"><input type="radio" name="p6" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">📐</div><div><div class="section-title">PFDI-20 · UDI-6</div><div class="section-subtitle">Disfunción urinaria</div></div></div>
+  <div class="section-body">
+    <div class="instr-box">¿Le han molestado estos síntomas en los <strong>últimos 3 meses</strong>?</div>
+    <div class="q-item"><div class="q-label"><span class="q-num">U1</span><div class="q-text">¿Pérdidas de orina por urgencia repentina?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'u1')"><input type="radio" name="u1" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'u1')"><input type="radio" name="u1" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'u1')"><input type="radio" name="u1" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'u1')"><input type="radio" name="u1" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'u1')"><input type="radio" name="u1" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">U2</span><div class="q-text">¿Pérdidas al toser, estornudar o reírse?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'u2')"><input type="radio" name="u2" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'u2')"><input type="radio" name="u2" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'u2')"><input type="radio" name="u2" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'u2')"><input type="radio" name="u2" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'u2')"><input type="radio" name="u2" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">U3</span><div class="q-text">¿Goteo o pérdidas pequeñas sin darse cuenta?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'u3')"><input type="radio" name="u3" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'u3')"><input type="radio" name="u3" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'u3')"><input type="radio" name="u3" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'u3')"><input type="radio" name="u3" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'u3')"><input type="radio" name="u3" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">U4</span><div class="q-text">¿Sensación de vaciado vesical incompleto?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'u4')"><input type="radio" name="u4" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'u4')"><input type="radio" name="u4" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'u4')"><input type="radio" name="u4" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'u4')"><input type="radio" name="u4" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'u4')"><input type="radio" name="u4" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">U5</span><div class="q-text">¿Va al baño con mucha frecuencia (más de cada 2 horas)?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'u5')"><input type="radio" name="u5" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'u5')"><input type="radio" name="u5" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'u5')"><input type="radio" name="u5" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'u5')"><input type="radio" name="u5" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'u5')"><input type="radio" name="u5" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">U6</span><div class="q-text">¿Dolor o molestia en la vejiga?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'u6')"><input type="radio" name="u6" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'u6')"><input type="radio" name="u6" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'u6')"><input type="radio" name="u6" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'u6')"><input type="radio" name="u6" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'u6')"><input type="radio" name="u6" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">📐</div><div><div class="section-title">PFDI-20 · CRADI-8</div><div class="section-subtitle">Disfunción colorrectal-anal</div></div></div>
+  <div class="section-body">
+    <div class="instr-box">¿Le han molestado estos síntomas en los <strong>últimos 3 meses</strong>?</div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C1</span><div class="q-text">¿Necesita esforzarse mucho para defecar?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr1')"><input type="radio" name="cr1" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr1')"><input type="radio" name="cr1" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr1')"><input type="radio" name="cr1" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr1')"><input type="radio" name="cr1" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr1')"><input type="radio" name="cr1" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C2</span><div class="q-text">¿Sensación de vaciado intestinal incompleto?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr2')"><input type="radio" name="cr2" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr2')"><input type="radio" name="cr2" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr2')"><input type="radio" name="cr2" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr2')"><input type="radio" name="cr2" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr2')"><input type="radio" name="cr2" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C3</span><div class="q-text">¿Pérdidas involuntarias de heces sólidas?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr3')"><input type="radio" name="cr3" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr3')"><input type="radio" name="cr3" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr3')"><input type="radio" name="cr3" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr3')"><input type="radio" name="cr3" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr3')"><input type="radio" name="cr3" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C4</span><div class="q-text">¿Pérdidas involuntarias de heces líquidas?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr4')"><input type="radio" name="cr4" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr4')"><input type="radio" name="cr4" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr4')"><input type="radio" name="cr4" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr4')"><input type="radio" name="cr4" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr4')"><input type="radio" name="cr4" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C5</span><div class="q-text">¿Pérdidas involuntarias de gases?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr5')"><input type="radio" name="cr5" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr5')"><input type="radio" name="cr5" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr5')"><input type="radio" name="cr5" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr5')"><input type="radio" name="cr5" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr5')"><input type="radio" name="cr5" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C6</span><div class="q-text">¿Dolor al defecar?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr6')"><input type="radio" name="cr6" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr6')"><input type="radio" name="cr6" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr6')"><input type="radio" name="cr6" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr6')"><input type="radio" name="cr6" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr6')"><input type="radio" name="cr6" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C7</span><div class="q-text">¿Urgencia rectal intensa y repentina?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr7')"><input type="radio" name="cr7" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr7')"><input type="radio" name="cr7" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr7')"><input type="radio" name="cr7" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr7')"><input type="radio" name="cr7" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr7')"><input type="radio" name="cr7" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num">C8</span><div class="q-text">¿Sensación de que el recto sobresale al defecar?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'cr8')"><input type="radio" name="cr8" value="0"><span class="radio-label">No / Nunca</span><span class="radio-score">0</span></label><label class="radio-option" onclick="selectRadio(this,'cr8')"><input type="radio" name="cr8" value="1"><span class="radio-label">Sí, nada molesto</span><span class="radio-score">1</span></label><label class="radio-option" onclick="selectRadio(this,'cr8')"><input type="radio" name="cr8" value="2"><span class="radio-label">Sí, algo molesto</span><span class="radio-score">2</span></label><label class="radio-option" onclick="selectRadio(this,'cr8')"><input type="radio" name="cr8" value="3"><span class="radio-label">Sí, bastante molesto</span><span class="radio-score">3</span></label><label class="radio-option" onclick="selectRadio(this,'cr8')"><input type="radio" name="cr8" value="4"><span class="radio-label">Sí, muy molesto</span><span class="radio-score">4</span></label></div></div>
+  </div>
+</div>
+<div class="q-badge pqol"><div class="q-badge-icon">🌺</div><div><div class="q-badge-title">P-QoL — Prolapse Quality of Life</div><div class="q-badge-desc">Calidad de vida específica para prolapso. Captura el impacto psicosocial no recogido por el PFDI-20.</div></div></div>
+<div class="section">
+  <div class="section-header"><div class="section-icon" style="background:linear-gradient(135deg,#C47E78,#a85a54);">🌺</div><div><div class="section-title">P-QoL · Calidad de vida</div><div class="section-subtitle">Último mes</div></div></div>
+  <div class="section-body">
+    <div class="instr-box">Cómo se ha sentido en el <strong>último mes</strong>.</div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q1</span><div class="q-text">¿Cómo describiría su estado de salud en general?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q1')"><input type="radio" name="q1" value="1"><span class="radio-label">Muy buena</span></label><label class="radio-option" onclick="selectRadio(this,'q1')"><input type="radio" name="q1" value="2"><span class="radio-label">Buena</span></label><label class="radio-option" onclick="selectRadio(this,'q1')"><input type="radio" name="q1" value="3"><span class="radio-label">Regular</span></label><label class="radio-option" onclick="selectRadio(this,'q1')"><input type="radio" name="q1" value="4"><span class="radio-label">Mala</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q2</span><div class="q-text">¿Cuánto le afectan los problemas de prolapso en su vida diaria?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q2')"><input type="radio" name="q2" value="1"><span class="radio-label">Nada</span></label><label class="radio-option" onclick="selectRadio(this,'q2')"><input type="radio" name="q2" value="2"><span class="radio-label">Un poco</span></label><label class="radio-option" onclick="selectRadio(this,'q2')"><input type="radio" name="q2" value="3"><span class="radio-label">Moderadamente</span></label><label class="radio-option" onclick="selectRadio(this,'q2')"><input type="radio" name="q2" value="4"><span class="radio-label">Mucho</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q3</span><div class="q-text">¿Sus problemas limitan sus actividades físicas?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q3')"><input type="radio" name="q3" value="1"><span class="radio-label">Nada</span></label><label class="radio-option" onclick="selectRadio(this,'q3')"><input type="radio" name="q3" value="2"><span class="radio-label">Un poco</span></label><label class="radio-option" onclick="selectRadio(this,'q3')"><input type="radio" name="q3" value="3"><span class="radio-label">Moderadamente</span></label><label class="radio-option" onclick="selectRadio(this,'q3')"><input type="radio" name="q3" value="4"><span class="radio-label">Mucho</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q4</span><div class="q-text">¿Sus problemas limitan su vida social?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q4')"><input type="radio" name="q4" value="1"><span class="radio-label">Nada</span></label><label class="radio-option" onclick="selectRadio(this,'q4')"><input type="radio" name="q4" value="2"><span class="radio-label">Un poco</span></label><label class="radio-option" onclick="selectRadio(this,'q4')"><input type="radio" name="q4" value="3"><span class="radio-label">Moderadamente</span></label><label class="radio-option" onclick="selectRadio(this,'q4')"><input type="radio" name="q4" value="4"><span class="radio-label">Mucho</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q5</span><div class="q-text">¿Afectan su relación con pareja o personas cercanas?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q5')"><input type="radio" name="q5" value="1"><span class="radio-label">No aplica / No afectan</span></label><label class="radio-option" onclick="selectRadio(this,'q5')"><input type="radio" name="q5" value="2"><span class="radio-label">Un poco</span></label><label class="radio-option" onclick="selectRadio(this,'q5')"><input type="radio" name="q5" value="3"><span class="radio-label">Moderadamente</span></label><label class="radio-option" onclick="selectRadio(this,'q5')"><input type="radio" name="q5" value="4"><span class="radio-label">Mucho</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q6</span><div class="q-text">¿Se siente deprimida o triste por sus problemas?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q6')"><input type="radio" name="q6" value="1"><span class="radio-label">Nunca</span></label><label class="radio-option" onclick="selectRadio(this,'q6')"><input type="radio" name="q6" value="2"><span class="radio-label">A veces</span></label><label class="radio-option" onclick="selectRadio(this,'q6')"><input type="radio" name="q6" value="3"><span class="radio-label">Con frecuencia</span></label><label class="radio-option" onclick="selectRadio(this,'q6')"><input type="radio" name="q6" value="4"><span class="radio-label">Siempre</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q7</span><div class="q-text">¿Se siente ansiosa o preocupada por sus problemas?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q7')"><input type="radio" name="q7" value="1"><span class="radio-label">Nunca</span></label><label class="radio-option" onclick="selectRadio(this,'q7')"><input type="radio" name="q7" value="2"><span class="radio-label">A veces</span></label><label class="radio-option" onclick="selectRadio(this,'q7')"><input type="radio" name="q7" value="3"><span class="radio-label">Con frecuencia</span></label><label class="radio-option" onclick="selectRadio(this,'q7')"><input type="radio" name="q7" value="4"><span class="radio-label">Siempre</span></label></div></div>
+    <div class="q-item"><div class="q-label"><span class="q-num pqol">Q8</span><div class="q-text">¿Sus problemas afectan su sueño?</div></div><div class="radio-group"><label class="radio-option" onclick="selectRadio(this,'q8')"><input type="radio" name="q8" value="1"><span class="radio-label">Nunca</span></label><label class="radio-option" onclick="selectRadio(this,'q8')"><input type="radio" name="q8" value="2"><span class="radio-label">A veces</span></label><label class="radio-option" onclick="selectRadio(this,'q8')"><input type="radio" name="q8" value="3"><span class="radio-label">Con frecuencia</span></label><label class="radio-option" onclick="selectRadio(this,'q8')"><input type="radio" name="q8" value="4"><span class="radio-label">Siempre</span></label></div></div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header"><div class="section-icon">📝</div><div><div class="section-title">Observaciones</div></div></div>
+  <div class="section-body"><div class="q-item"><textarea class="form-input" name="notas" rows="4" placeholder="Hallazgos relevantes, objetivos pactados…" style="resize:vertical"></textarea></div></div>
+</div>
+<div id="result-card">
+  <div class="result-header"><h2>📊 Resultados</h2><p id="result-name" style="opacity:.8;font-size:12px;margin-top:3px"></p></div>
+  <div class="scores-grid" id="scores-grid"></div>
+</div>
+<div class="btn-wrap">
+  <button type="button" class="btn-submit" onclick="calcularYGuardar()">Calcular y guardar evaluación →</button>
+  <button type="button" class="btn-whatsapp" id="btn-wa" onclick="notificarFisio()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.112 1.524 5.84L0 24l6.335-1.498A11.93 11.93 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.9 0-3.68-.516-5.213-1.416l-.374-.222-3.862.912.943-3.752-.243-.389A9.961 9.961 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+    Enviar resumen al fisioterapeuta
+  </button>
+  <button type="button" class="btn-nuevo" id="btn-nuevo" onclick="nuevoFormulario()">+ Nueva evaluación</button>
+</div>
+</form>
+</div>
+<div id="view-historial">
+  <div class="hist-header"><h2>Historial de evaluaciones</h2><span class="hist-count" id="hist-count">0</span></div>
+  <div id="hist-list"></div>
+</div>
+<footer>Fisioterapia de Suelo Pélvico · Uso exclusivo profesional sanitario<br>PFDI-20 (Barber et al. 2005) · P-QoL (Digesu et al. 2005)</footer>
+<script>
+const FISIO='34667751844';
+const KEY='pop_evals';
+function getEvals(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}}
+function saveEvals(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function showView(v){
+  document.getElementById('view-form').style.display=v==='form'?'block':'none';
+  document.getElementById('view-historial').style.display=v==='historial'?'block':'none';
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{t.classList.toggle('active',(v==='form'&&i===0)||(v==='historial'&&i===1))});
+  if(v==='historial')renderHistorial();
+}
+function updateProgress(){
+  const hids=document.querySelectorAll('input[type="hidden"]');
+  const sels=document.querySelectorAll('.radio-option.selected');
+  const texts=document.querySelectorAll('input[type="text"].trackable,select.trackable');
+  let f=0;hids.forEach(h=>{if(h.value)f++});
+  let t=0;texts.forEach(x=>{if(x.value.trim())t++});
+  const total=hids.length+document.querySelectorAll('.radio-group').length+texts.length;
+  const done=f+sels.length+t;
+  const p=Math.min(100,Math.round((done/Math.max(total,1))*100));
+  document.getElementById('progress-fill').style.width=p+'%';
+  document.getElementById('progress-text').textContent=p+'%';
+}
+function setYN(btn,id,val){
+  btn.closest('.yesno-group').querySelectorAll('.yn-btn').forEach(b=>b.classList.remove('yes-sel','no-sel'));
+  btn.classList.add(val==='Sí'?'yes-sel':'no-sel');
+  document.getElementById(id).value=val;
+  btn.closest('.q-item').classList.add('answered');
+  updateProgress();
+}
+function selectRadio(label,name){
+  label.closest('.radio-group').querySelectorAll('.radio-option').forEach(l=>l.classList.remove('selected'));
+  label.classList.add('selected');
+  label.closest('.q-item').classList.add('answered');
+  updateProgress();
+}
+document.querySelectorAll('.radio-option input[type="radio"]').forEach(inp=>{
+  inp.addEventListener('change',()=>{
+    inp.closest('.radio-group').querySelectorAll('.radio-option').forEach(l=>l.classList.remove('selected'));
+    inp.closest('.radio-option').classList.add('selected');
+    inp.closest('.q-item').classList.add('answered');
+    updateProgress();
+  });
+});
+document.querySelectorAll('.trackable').forEach(el=>{el.addEventListener('change',updateProgress);el.addEventListener('input',updateProgress);});
+function getRV(name){const el=document.querySelector('input[name="'+name+'"]:checked');return el?parseInt(el.value):null;}
+function calcSub(fields){let s=0,c=0;fields.forEach(f=>{const v=getRV(f);if(v!==null){s+=v;c++;}});return c===0?null:Math.round((s/c)*(100/4));}
+function calcPQ(fields){let s=0,c=0;fields.forEach(f=>{const v=getRV(f);if(v!==null){s+=(v-1);c++;}});return c===0?null:Math.round((s/(c*3))*100);}
+function calcularYGuardar(){
+  const popdi=calcSub(['p1','p2','p3','p4','p5','p6']);
+  const udi=calcSub(['u1','u2','u3','u4','u5','u6']);
+  const cradi=calcSub(['cr1','cr2','cr3','cr4','cr5','cr6','cr7','cr8']);
+  const pqolF=calcPQ(['q3']);const pqolS=calcPQ(['q4','q5']);const pqolE=calcPQ(['q6','q7','q8']);const pqolG=calcPQ(['q1','q2']);
+  const parts=[popdi,udi,cradi].filter(v=>v!==null);
+  const total=parts.length>0?Math.round(parts.reduce((a,b)=>a+b,0)/parts.length):null;
+  const fd=new FormData(document.getElementById('main-form'));
+  const d={};fd.forEach((v,k)=>{d[k]=v;});
+  ['a1','a2','a3','a4','b1','b2','b3','b4','c1','c2','c3','d1','d2','d3','e1','e2','e3','f2','f3','f5'].forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value;});
+  const rec={id:Date.now(),ts:new Date().toISOString(),nombre:d.nombre||'Sin nombre',fecha:d.fecha||new Date().toLocaleDateString('es-ES'),estadio:d.estadio_pop||'',scores:{popdi,udi,cradi,total,pqolF,pqolS,pqolE,pqolG},sint:{bulto:d.a1||'',iu_esf:d.b1||'',iu_urg:d.b2||'',red_man:d.b3||'',def:d.c1||'',act:d.e1||'',abs:d.e3||''},notas:d.notas||''};
+  const evs=getEvals();evs.unshift(rec);saveEvals(evs);
+  document.getElementById('result-name').textContent=rec.nombre+' · '+rec.fecha;
+  const grid=document.getElementById('scores-grid');grid.innerHTML='';
+  if(total!==null){const t2=document.createElement('div');t2.className='score-card total';const lv=total<40?'Leve':total<100?'Moderado':'Severo';t2.innerHTML='<div class="score-val">'+total+'/100</div><div class="score-lbl">PFDI-20 global</div><div class="score-interp">Nivel: '+lv+' · MCID: 45 puntos</div>';grid.appendChild(t2);}
+  function addC(t,v,s){const c=document.createElement('div');c.className='score-card';c.innerHTML='<div class="score-val" style="color:#7A9E87">'+(v!==null?v:'-')+'</div><div class="score-lbl">'+t+'</div>'+(s?'<div style="font-size:10px;color:#8a9e90;margin-top:2px">'+s+'</div>':'');grid.appendChild(c);}
+  if(popdi!==null)addC('POPDI-6',popdi+'/100','Prolapso');if(udi!==null)addC('UDI-6',udi+'/100','Urinario');if(cradi!==null)addC('CRADI-8',cradi+'/100','Anorrectal');
+  if(pqolE!==null||pqolF!==null){const sep=document.createElement('div');sep.style.cssText='grid-column:1/-1;background:#fdecea;border-radius:9px;padding:8px;text-align:center;font-size:11px;color:#a85a54;font-weight:700';sep.textContent='🌺 P-QoL — Calidad de vida';grid.appendChild(sep);}
+  if(pqolF!==null)addC('Limitación física',pqolF+'%','P-QoL');if(pqolS!==null)addC('Impacto social',pqolS+'%','P-QoL');if(pqolE!==null)addC('Bienestar emocional',pqolE+'%','P-QoL');
+  document.getElementById('result-card').style.display='block';
+  document.getElementById('btn-wa').classList.add('visible');
+  document.getElementById('btn-nuevo').style.display='block';
+  document.getElementById('result-card').scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('tab-hist').textContent='📁 Historial ('+getEvals().length+')';
+}
+function notificarFisio(){
+  const evs=getEvals();if(evs.length===0)return;
+  const r=evs[0];const s=r.scores;
+  let msg='🌿 *NUEVA EVALUACIÓN RECIBIDA*\n';
+  msg+='👤 '+r.nombre+' · 📅 '+r.fecha+'\n';
+  if(r.estadio)msg+='🔻 Estadio: '+r.estadio+'\n';
+  msg+='─────────────────────\n*PFDI-20*\n';
+  if(s.total!==null)msg+='Global: '+s.total+'/100 ('+(s.total<40?'Leve':s.total<100?'Moderado':'Severo')+')\n';
+  if(s.popdi!==null)msg+='POPDI-6: '+s.popdi+'/100\n';
+  if(s.udi!==null)msg+='UDI-6: '+s.udi+'/100\n';
+  if(s.cradi!==null)msg+='CRADI-8: '+s.cradi+'/100\n';
+  if(s.pqolF!==null||s.pqolE!==null){msg+='*P-QoL*\n';if(s.pqolF!==null)msg+='Limitación física: '+s.pqolF+'%\n';if(s.pqolS!==null)msg+='Impacto social: '+s.pqolS+'%\n';if(s.pqolE!==null)msg+='Bienestar emocional: '+s.pqolE+'%\n';}
+  msg+='─────────────────────\n*Síntomas clave*\n';
+  msg+='Bulto/presión: '+(r.sint.bulto||'—')+' | IU esfuerzo: '+(r.sint.iu_esf||'—')+'\n';
+  msg+='IU urgencia: '+(r.sint.iu_urg||'—')+' | Dif. defecar: '+(r.sint.def||'—')+'\n';
+  msg+='Modif. actividad: '+(r.sint.act||'—')+' | Absorbentes: '+(r.sint.abs||'—')+'\n';
+  if(r.notas.trim())msg+='📝 Notas: '+r.notas.trim()+'\n';
+  msg+='_Fisioterapia Suelo Pélvico_';
+  window.open('https://wa.me/'+FISIO+'?text='+encodeURIComponent(msg),'_blank');
+}
+function nuevoFormulario(){
+  document.getElementById('main-form').reset();
+  document.querySelectorAll('.radio-option').forEach(l=>l.classList.remove('selected'));
+  document.querySelectorAll('.yn-btn').forEach(b=>b.classList.remove('yes-sel','no-sel'));
+  document.querySelectorAll('input[type="hidden"]').forEach(h=>h.value='');
+  document.querySelectorAll('.q-item').forEach(i=>i.classList.remove('answered'));
+  document.getElementById('result-card').style.display='none';
+  document.getElementById('btn-wa').classList.remove('visible');
+  document.getElementById('btn-nuevo').style.display='none';
+  document.getElementById('progress-fill').style.width='0%';
+  document.getElementById('progress-text').textContent='0%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderHistorial(){
+  const evs=getEvals();
+  document.getElementById('hist-count').textContent=evs.length;
+  const list=document.getElementById('hist-list');
+  if(evs.length===0){list.innerHTML='<div class="hist-empty"><span>📋</span>Sin evaluaciones guardadas aún</div>';return;}
+  list.innerHTML='';
+  evs.forEach(r=>{
+    const s=r.scores;const card=document.createElement('div');card.className='hist-card';
+    let sh='';const sm=[['Bulto',r.sint.bulto],['IU esfuerzo',r.sint.iu_esf],['IU urgencia',r.sint.iu_urg],['Dif.defecar',r.sint.def],['Act.física',r.sint.act],['Absorbentes',r.sint.abs]];
+    sm.forEach(([l,v])=>{if(v)sh+='<span class="sint-tag '+(v==='Sí'?'sint-si':'sint-no')+'">'+l+': '+v+'</span>';});
+    let ph='';
+    if(s.pqolF!==null)ph+='<div class="pqol-item"><div class="pqol-val">'+s.pqolF+'%</div><div class="pqol-lbl">Lim. física</div></div>';
+    if(s.pqolS!==null)ph+='<div class="pqol-item"><div class="pqol-val">'+s.pqolS+'%</div><div class="pqol-lbl">Imp. social</div></div>';
+    if(s.pqolE!==null)ph+='<div class="pqol-item"><div class="pqol-val">'+s.pqolE+'%</div><div class="pqol-lbl">Bienestar</div></div>';
+    if(s.pqolG!==null)ph+='<div class="pqol-item"><div class="pqol-val">'+s.pqolG+'%</div><div class="pqol-lbl">Salud gral.</div></div>';
+    card.innerHTML='<div class="hist-card-header"><div><div class="hist-card-name">'+r.nombre+'</div><div class="hist-card-date">'+r.fecha+'</div></div><div style="display:flex;align-items:center;gap:8px">'+(r.estadio?'<span class="hist-estadio">'+r.estadio+'</span>':'')+'<button class="btn-del" onclick="delEval('+r.id+')" title="Eliminar">✕</button></div></div>'
+    +'<div class="hist-scores">'+(s.total!==null?'<div class="hist-score" style="background:linear-gradient(135deg,#7A9E87,#4E7D60);grid-column:1/-1"><div class="hist-score-val" style="color:white;font-size:22px">'+s.total+'/100</div><div class="hist-score-lbl" style="color:rgba(255,255,255,.8)">PFDI-20 · '+(s.total<40?'Leve':s.total<100?'Moderado':'Severo')+'</div></div>':'')
+    +(s.popdi!==null?'<div class="hist-score"><div class="hist-score-val">'+s.popdi+'</div><div class="hist-score-lbl">POPDI-6</div></div>':'')
+    +(s.udi!==null?'<div class="hist-score"><div class="hist-score-val">'+s.udi+'</div><div class="hist-score-lbl">UDI-6</div></div>':'')
+    +(s.cradi!==null?'<div class="hist-score"><div class="hist-score-val">'+s.cradi+'</div><div class="hist-score-lbl">CRADI-8</div></div>':'')+'</div>'
+    +(sh?'<div class="hist-sintomas">'+sh+'</div>':'')
+    +(ph?'<div style="padding:0 16px 6px;font-size:11px;font-weight:700;color:#C47E78">🌺 P-QoL</div><div class="hist-pqol">'+ph+'</div>':'')
+    +(r.notas?'<div class="hist-notas">📝 '+r.notas+'</div>':'');
+    list.appendChild(card);
+  });
+}
+function delEval(id){if(!confirm('¿Eliminar esta evaluación?'))return;saveEvals(getEvals().filter(r=>r.id!==id));renderHistorial();document.getElementById('tab-hist').textContent='📁 Historial ('+getEvals().length+')';}
+updateProgress();
+document.getElementById('tab-hist').textContent='📁 Historial ('+getEvals().length+')';
+</script>
+</body>
+</html>
